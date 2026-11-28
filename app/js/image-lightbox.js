@@ -35,9 +35,18 @@ function lightboxEnsure() {
   lightboxEl.innerHTML = `<img id="image-lightbox-img" alt="">`;
   document.body.appendChild(lightboxEl);
   lightboxEl.addEventListener("click", () => closeImageLightbox());
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !lightboxEl.classList.contains("hidden")) closeImageLightbox();
-  });
+  // Фаза захвата и stopImmediatePropagation: лайтбокс открывается поверх
+  // окна отзыва, и Escape должен закрыть только его, а не заодно и окно
+  // под ним (оно слушает Escape само, см. reviews.js).
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key !== "Escape" || lightboxEl.classList.contains("hidden")) return;
+      closeImageLightbox();
+      e.stopImmediatePropagation();
+    },
+    true
+  );
   return lightboxEl;
 }
 
@@ -52,3 +61,16 @@ function openImageLightbox(src, alt) {
 function closeImageLightbox() {
   lightboxEl?.classList.add("hidden");
 }
+
+// ── Обложка в окне отзыва ───────────────────────
+// Клик по обложке в открытом окне отзыва (или «Любимого») открывает её
+// на весь экран. Если у записи несколько сохранённых обложек
+// (has-gallery), клик уже занят: он открывает галерею выбора обложки – её
+// не трогаем. Карточки в сетке сюда не входят: клик по ним открывает само
+// окно. Делегирование на document, а не onclick в шаблонах окна: окно
+// рисуется заново при каждом открытии.
+document.addEventListener("click", (e) => {
+  const img = e.target.closest?.("img.review-modal-cover:not(.has-gallery)");
+  if (!img) return;
+  openImageLightbox(img.currentSrc || img.src, img.alt);
+});

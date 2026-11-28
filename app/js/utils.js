@@ -1546,3 +1546,41 @@ function closeActionSheet() {
 // Смена экрана (кнопка «Назад» телефона, переход по ссылке) – шторка
 // закрывается: иначе она оставалась висеть поверх нового экрана.
 window.addEventListener("hashchange", closeActionSheet);
+
+// ── Квадратные обложки в высоких рамках ─────────────
+// Рамки обложек во всём приложении 2:3, а картинка кладётся с
+// object-fit: cover. Квадратная обложка (альбом, иконка игры) при этом
+// теряет треть по бокам: пропадают надписи и рамка по краям. Поэтому
+// квадратной картинке в высокой рамке ставим класс cover-square (стиль –
+// в style.css): она показывается целиком, поля заполняет фон рамки.
+// Решает сама картинка, а не тип записи: свои типы получают случайный
+// ключ, и привязываться к нему нельзя. Событие load не всплывает, поэтому
+// слушаем его в фазе захвата – так ловятся и картинки, которые рисуются
+// заново через innerHTML.
+document.addEventListener(
+  "load",
+  (e) => {
+    const img = e.target;
+    if (!(img instanceof HTMLImageElement)) return;
+    const w = img.naturalWidth;
+    const h = img.naturalHeight;
+    if (!w || !h) return;
+    const squareArt = w / h >= 0.9 && w / h <= 1.12;
+    if (!squareArt) {
+      // src сменился на не квадратную (запасная копия, замена обложки)
+      img.classList.remove("cover-square");
+      return;
+    }
+    if (img.classList.contains("cover-square")) return;
+    if (getComputedStyle(img).objectFit !== "cover") return;
+    // Форма рамки: по размеру на экране, а если картинка сейчас не
+    // отрисована (скрытая вкладка) – по заданному aspect-ratio.
+    let frame = img.clientHeight ? img.clientWidth / img.clientHeight : 0;
+    if (!frame) {
+      const m = /([\d.]+)\s*\/\s*([\d.]+)/.exec(getComputedStyle(img).aspectRatio);
+      if (m) frame = Number(m[1]) / Number(m[2]);
+    }
+    if (frame && frame < 0.85) img.classList.add("cover-square");
+  },
+  true
+);

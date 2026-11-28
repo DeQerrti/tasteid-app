@@ -178,10 +178,10 @@ function recapSummaryHtml(d) {
   const peak = d.months.indexOf(maxM);
   const closed = plural(total, [i18n("тайтл закрыт"), i18n("тайтла закрыто"), i18n("тайтлов закрыто")]);
   const typeBar = d.types
-    .map(([k, n]) => `<i style="flex:${n};background:${esc(TYPE_COLORS[k] || "var(--red)")}" title="${esc(recapTypeName(k))}: ${n}"></i>`)
+    .map(([k, n]) => `<i style="flex:${n};background:${esc(typeColor(k))}" title="${esc(recapTypeName(k))}: ${n}"></i>`)
     .join("");
   const typeLegend = d.types
-    .map(([k, n]) => `<span class="recap-legend"><b style="background:${esc(TYPE_COLORS[k] || "var(--red)")}"></b>${esc(recapTypeName(k))} <em>${n}</em></span>`)
+    .map(([k, n]) => `<span class="recap-legend"><b style="background:${esc(typeColor(k))}"></b>${esc(recapTypeName(k))} <em>${n}</em></span>`)
     .join("");
   const months = d.months
     .map(
@@ -321,7 +321,7 @@ function recapChangesHtml(d) {
       const p = prevT[k] || 0;
       const delta = c - p;
       return `<div class="recap-cmp-row"><span class="recap-cmp-name">${esc(recapTypeName(k))}</span>
-        <span class="recap-cmp-bars"><i class="prev" style="width:${(p / maxT) * 100}%"></i><i class="cur" style="width:${(c / maxT) * 100}%;background:${esc(TYPE_COLORS[k] || "var(--red)")}"></i></span>
+        <span class="recap-cmp-bars"><i class="prev" style="width:${(p / maxT) * 100}%"></i><i class="cur" style="width:${(c / maxT) * 100}%;background:${esc(typeColor(k))}"></i></span>
         <span class="recap-cmp-n">${c}</span><span class="recap-cmp-d${delta > 0 ? " up" : delta < 0 ? " down" : ""}">${delta > 0 ? "+" + delta : delta < 0 ? "−" + -delta : "="}</span></div>`;
     })
     .join("");

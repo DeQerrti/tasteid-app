@@ -1157,3 +1157,9 @@ html:not(.kb-nav) *:focus {
 @media (max-width: 700px) {
   .hscroll { --hs-fade: 32px; }
 }
+
+/* Квадратная обложка в высокой рамке (альбом): показываем целиком, поля –
+   фон рамки. Класс ставит js/utils.js (cover-square). !important – потому
+   что object-fit: cover задан в десятке мест (карточки, окно отзыва,
+   «Итоги», статистика), и каждое пришлось бы переопределять отдельно. */
+img.cover-square { object-fit: contain !important; }

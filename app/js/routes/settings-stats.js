@@ -32,19 +32,10 @@ let hiddenStatsState = new Set();
 // Список типов – тот же, что у BUILTIN_TYPE_DEFAULTS ниже по файлу;
 // typeLabels ещё не заполнен на момент объявления, поэтому названия
 // читает сама функция рендера, а не константа здесь.
-const TYPE_COLOR_DEFAULTS = {
-  anime: "#8b1a1a",
-  manga: "#1a4a8b",
-  manhwa: "#2563a8",
-  manhua: "#4a7abf",
-  novel: "#5a2d8a",
-  book: "#8a4abf",
-  movie: "#1a6b3a",
-  show: "#2d8a52",
-  dorama: "#4aab6e",
-  game: "#8b6914",
-  gacha: "#c0a020",
-};
+// Цвета по умолчанию берутся из MEDIA_TYPES (config.js) – единственного
+// места, где они заданы. Раньше здесь лежала вторая копия списка, и при
+// смене цветов в одном месте второе молча отставало.
+const TYPE_COLOR_DEFAULTS = Object.fromEntries(MEDIA_TYPES.map((t) => [t.key, t.color]));
 let typeColors = {};
 
 function renderTypeColorsList() {
