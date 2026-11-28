@@ -490,7 +490,7 @@ function appRoutes() {
         // убираем запись.
         const exists = await fs.access(entry.path).then(
           () => true,
-          () => false,
+          () => false
         );
         if (exists) await shell.trashItem(entry.path);
       } catch (e) {
