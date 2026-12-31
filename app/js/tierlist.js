@@ -892,7 +892,6 @@ async function tlExport(rowsId, label) {
 
   let restoreImages = () => {};
   let restoreAnim = () => {};
-  let restoreShadows = () => {};
 
   try {
     const rows = document.getElementById(rowsId);
@@ -914,10 +913,6 @@ async function tlExport(rowsId, label) {
     // классические темы) – на снимке она должна стоять на своём месте над
     // полкой, а не там, куда её сдвинула прокрутка страницы.
     rows.classList.add("tl-exporting");
-    // Тени карточек иначе пропали бы на снимке – см. bakeNeoShadows()
-    // в config.js (та же причина и тот же приём, что у favExport() в
-    // favorites.js).
-    restoreShadows = bakeNeoShadows(rows);
     await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
 
     const canvas = await withTimeout(
@@ -955,7 +950,6 @@ async function tlExport(rowsId, label) {
   } finally {
     restoreImages();
     restoreAnim();
-    restoreShadows();
     document.getElementById(rowsId)?.classList.remove("tl-exporting");
     if (tip) tip.style.visibility = "";
     restoreBtn();
