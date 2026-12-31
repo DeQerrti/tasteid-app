@@ -20,7 +20,7 @@
 /* global cache, openReviewModal, closeReviewModal */
 import { execFileSync, spawn } from "node:child_process";
 import { createRequire } from "node:module";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -179,6 +179,41 @@ ok(
   /\.png$/.test(download.suggestedFilename()),
   `снимок картинкой (${download.suggestedFilename()})`
 );
+
+// Обложки на снимке хроники: раньше слой «испечённой» тени ложился поверх
+// крупной обложки, и вместо неё на картинке был чёрный прямоугольник.
+const cover =
+  "data:image/svg+xml," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="30"><rect width="20" height="30" fill="#ff00ff"/></svg>'
+  );
+await page.evaluate((src) => cache.reviews.forEach((r) => (r.cover = src)), cover);
+await page.click('[data-recap-view="chronicle"]');
+await page.click('[data-recap-year="2026"]');
+const [chron] = await Promise.all([
+  page.waitForEvent("download", { timeout: 60000 }),
+  page.click("#recap-export-btn"),
+]);
+const png = "data:image/png;base64," + readFileSync(await chron.path()).toString("base64");
+const painted = await page.evaluate(async (src) => {
+  const img = new Image();
+  img.src = src;
+  await img.decode();
+  const c = document.createElement("canvas");
+  c.width = img.width;
+  c.height = img.height;
+  const ctx = c.getContext("2d");
+  ctx.drawImage(img, 0, 0);
+  const { data } = ctx.getImageData(0, 0, c.width, c.height);
+  let n = 0;
+  for (let i = 0; i < data.length; i += 4)
+    if (data[i] > 240 && data[i + 1] < 15 && data[i + 2] > 240) n++;
+  return n;
+}, png);
+// Две крупные обложки (март, июль) при масштабе 2 – это десятки тысяч точек.
+ok(painted > 40000, `крупные обложки видны на снимке хроники (${painted} точек)`);
+await page.click('[data-recap-view="changes"]');
+
 await page.keyboard.press("Escape");
 ok(!!(await page.$("#recap-overlay.hidden")), "Esc закрывает");
 await page.click(".stat-recap-btn");
