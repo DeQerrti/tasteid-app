@@ -500,14 +500,12 @@ async function recapExport() {
   }
   let restoreImages = () => {};
   let restoreAnim = () => {};
-  let restoreShadows = () => {};
   try {
     if (typeof html2canvas === "undefined") await loadHtml2Canvas();
     const imgs = Array.from(card.querySelectorAll("img"));
     await forceLoadImagesForExport(imgs);
     restoreImages = await proxyImagesToDataUrls(card);
     restoreAnim = disableAnimations(card);
-    restoreShadows = bakeNeoShadows(card);
     await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
     const canvas = await withTimeout(
       html2canvas(card, {
@@ -535,7 +533,6 @@ async function recapExport() {
   } finally {
     restoreImages();
     restoreAnim();
-    restoreShadows();
     restoreBtn();
   }
 }
