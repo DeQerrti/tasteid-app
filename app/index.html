@@ -1570,7 +1570,8 @@ body:has(#goals-overlay:not(.hidden)) .review-modal-overlay { z-index: 950; }
 .recap-chron-head span { font-weight: 700; color: var(--text-hi); text-transform: capitalize; }
 .recap-chron-head em { font-style: normal; font-size: .85rem; color: var(--text-dim); }
 .recap-chron-top { display: flex; align-items: flex-end; gap: .6rem; }
-.recap-chron-top .recap-img { flex: 0 0 74px; box-shadow: 0 0 0 2px var(--gc, transparent); }
+/* Рамка – border, не box-shadow: тень без смещения html2canvas на снимок не переносит. */
+.recap-chron-top .recap-img { flex: 0 0 78px; margin: -2px; border: 2px solid var(--gc, transparent); border-radius: 8px; }
 .recap-chron-t { font-size: .82rem; line-height: 1.25; }
 .recap-chron-t small { display: block; margin-top: 3px; color: var(--text-dim); }
 .recap-chron-rest { display: flex; align-items: center; gap: 5px; margin-top: .5rem; }
@@ -5132,7 +5133,7 @@ main.fe-view > .status-msg:empty { display: none; }
      пока хэш адреса пустой – то есть почти всегда. -->
 <div id="view-root" class="hidden"></div>
 
-<script src="/js/config.js?v=20"></script>
+<script src="/js/config.js?v=21"></script>
 <!-- external-ids.js – номера тайтла в чужих базах (mergeIds/
      extractIdsFromCover). Раньше подключался только на add.html;
      теперь редактор отзыва живёт маршрутом #/add прямо здесь
@@ -5143,13 +5144,13 @@ main.fe-view > .status-msg:empty { display: none; }
 <script src="/js/cards.js?v=25"></script>
 <script src="/js/alt-titles.js?v=1"></script>
 <script src="/js/now.js?v=23"></script>
-<script src="/js/favorites.js?v=27"></script>
+<script src="/js/favorites.js?v=28"></script>
 <script src="/js/progress.js?v=2"></script>
-<script src="/js/reviews.js?v=42"></script>
-<script src="/js/stats.js?v=33"></script>
-<script src="/js/recap.js?v=6"></script>
+<script src="/js/reviews.js?v=43"></script>
+<script src="/js/stats.js?v=34"></script>
+<script src="/js/recap.js?v=7"></script>
 <script src="/js/goals.js?v=2"></script>
-<script src="/js/tierlist.js?v=20"></script>
+<script src="/js/tierlist.js?v=21"></script>
 <script src="/js/backup-history.js?v=4"></script>
 <!-- passports.js / import-formats.js / import.js – панели «Паспорта» и
      «Импорт» маршрута #/settings-edit (js/routes/settings-edit.js).
