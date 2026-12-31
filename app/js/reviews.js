@@ -936,7 +936,6 @@ async function reviewExport() {
 
   let restoreImages = () => {};
   let restoreAnim = () => {};
-  let restoreShadows = () => {};
   try {
     if (typeof html2canvas === "undefined") await loadHtml2Canvas();
 
@@ -945,7 +944,6 @@ async function reviewExport() {
 
     restoreImages = await proxyImagesToDataUrls(el);
     restoreAnim = disableAnimations(el);
-    restoreShadows = bakeNeoShadows(el);
     await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
 
     const canvas = await withTimeout(
@@ -979,7 +977,6 @@ async function reviewExport() {
   } finally {
     restoreImages();
     restoreAnim();
-    restoreShadows();
     restoreBtn();
   }
 }
