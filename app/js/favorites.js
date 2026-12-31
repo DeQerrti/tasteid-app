@@ -619,7 +619,6 @@ async function favPersonExport() {
 
   let restoreImages = () => {};
   let restoreAnim = () => {};
-  let restoreShadows = () => {};
   try {
     if (typeof html2canvas === "undefined") await loadHtml2Canvas();
 
@@ -628,7 +627,6 @@ async function favPersonExport() {
 
     restoreImages = await proxyImagesToDataUrls(el);
     restoreAnim = disableAnimations(el);
-    restoreShadows = bakeNeoShadows(el);
     await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
 
     const canvas = await withTimeout(
@@ -666,7 +664,6 @@ async function favPersonExport() {
   } finally {
     restoreImages();
     restoreAnim();
-    restoreShadows();
     restoreBtn();
   }
 }
@@ -837,7 +834,6 @@ async function favExport(sectionIds) {
 
   let restoreImages = () => {};
   let restoreAnim = () => {};
-  let restoreShadows = () => {};
   try {
     if (typeof html2canvas === "undefined") await loadHtml2Canvas();
 
@@ -852,9 +848,6 @@ async function favExport(sectionIds) {
 
     restoreImages = await proxyImagesToDataUrls(wrap);
     restoreAnim = disableAnimations(wrap);
-    // Тени карточек иначе пропали бы на снимке – см. bakeNeoShadows()
-    // в config.js.
-    restoreShadows = bakeNeoShadows(wrap);
     await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
 
     const canvas = await withTimeout(
@@ -890,7 +883,6 @@ async function favExport(sectionIds) {
   } finally {
     restoreImages();
     restoreAnim();
-    restoreShadows();
     wrap.remove();
     restoreBtn();
   }
